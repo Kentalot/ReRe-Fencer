@@ -1,6 +1,10 @@
 # Fall 2027 college applications — handoff
 
-**Last updated:** 2026-10-01
+**Last updated:** 2026-11-02
+
+## Date recheck (2026-11-02)
+
+Official Fall 2027 application windows confirmed unchanged for: USC WBB, UC, HKU, CUHK, Tsinghua EN, UBC (+ Sauder–HKU dual), NUS intl, NTU SG (AP/American HS), NTU TW intl published Round dates. **Still estimated:** UM October 2027 intake (MAYA not yet posted; prior-cycle pattern Feb–Aug). **Watch:** NTU TW OIA portal under maintenance; Round 1 close (5 Nov) expected to be extended. Scholarships still tentative (HKJC early Apr 2027; APAA / CSC / MOE Taiwan / UCLA Alumni / Davis CAAA / Panhellenic).
 
 ## Primary artifact
 

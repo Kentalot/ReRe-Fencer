@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class of 2027 — Scholarship deadlines</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117; --card: #1a1d27; --text: #e4e4e7; --muted: #a1a1aa;
+      --accent: #599ce7; --warn: #f59e0b; --today: #ef4444; --border: #2e3340; --past: #52525b;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px 24px 64px; line-height: 1.5; min-width: 320px; }
+    h1 { font-size: 1.5rem; margin: 0 0 8px; }
+    h2 { font-size: 1.1rem; margin: 36px 0 8px; color: var(--accent); }
+    p { color: var(--muted); max-width: 960px; }
+    a { color: var(--accent); }
+    .today-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; background: #2a1515; border: 1px solid var(--today); border-radius: 8px; padding: 12px 16px; margin: 16px 0 16px; max-width: 960px; }
+    .today-banner strong { color: #fca5a5; }
+    .today-line-sample { display: inline-block; width: 3px; height: 18px; background: var(--today); border-radius: 1px; vertical-align: middle; margin-right: 6px; }
+    #today-label { color: var(--text); font-size: 0.95rem; }
+    #today-updated { color: var(--muted); font-size: 0.8rem; }
+    .banner { background: #1e2a3b; border: 1px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin: 0 0 24px; color: #bfdbfe; max-width: 960px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 20px 16px; margin-bottom: 8px; }
+    .chart-scroll { overflow-x: auto; padding: 8px 4px 24px; }
+    .chart-inner { min-width: 2200px; width: max(100%, 2200px); }
+    .chart-inner svg { display: block; max-width: none !important; }
+    .chart-inner svg rect.deadline-milestone { fill: #eab308 !important; stroke: #ca8a04 !important; stroke-width: 2px !important; }
+    .chart-inner svg .today { stroke: var(--today) !important; stroke-width: 3px !important; opacity: 1 !important; }
+    .chart-inner svg text.taskText,
+    .chart-inner svg text.taskTextOutsideRight,
+    .chart-inner svg text.taskTextOutsideLeft,
+    .chart-inner svg text[id$="-text"] { fill: #fff !important; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin: 0 0 16px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px 24px; font-size: 0.85rem; color: var(--muted); margin-top: 12px; }
+    .legend span { display: flex; align-items: center; gap: 8px; }
+    .swatch { width: 28px; height: 12px; border-radius: 3px; display: inline-block; }
+    .swatch.active { background: #2563eb; }
+    .swatch.milestone { background: #eab308; width: 12px; height: 12px; transform: rotate(45deg); border-radius: 1px; }
+    .checklist-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .checklist-toolbar button { background: var(--border); color: var(--text); border: none; border-radius: 6px; padding: 8px 14px; font-size: 0.85rem; cursor: pointer; }
+    .cat-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 12px 14px; margin-bottom: 16px; background: #12141c; border-radius: 8px; border: 1px solid var(--border); font-size: 0.8rem; }
+    .cat-legend-title { width: 100%; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .checklist { list-style: none; margin: 0; padding: 0; }
+    .checklist li { display: grid; grid-template-columns: 28px 1fr; gap: 4px 12px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--border); border-left: 4px solid transparent; align-items: start; }
+    .checklist li.past { opacity: 0.5; }
+    .checklist li.done-item .item-title { text-decoration: line-through; color: var(--past); }
+    .checklist li.cat-local { border-left-color: #10b981; background: rgba(16,185,129,0.07); }
+    .checklist li.cat-golf { border-left-color: #14b8a6; background: rgba(20,184,166,0.07); }
+    .checklist li.cat-usc { border-left-color: #cb0200; background: rgba(203,2,0,0.07); }
+    .checklist li.cat-quick { border-left-color: #a855f7; background: rgba(168,85,247,0.07); }
+    .checklist li.cat-need { border-left-color: #f59e0b; background: rgba(245,158,11,0.07); }
+    .checklist li.cat-national { border-left-color: #3b82f6; background: rgba(59,130,246,0.07); }
+    .checklist input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; cursor: pointer; accent-color: var(--accent); }
+    .item-title { color: var(--text); font-weight: 500; }
+    .item-meta { grid-column: 2; font-size: 0.82rem; color: var(--muted); }
+    .tag-row { margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .tag { display: inline-block; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; padding: 2px 7px; border-radius: 4px; }
+    .tag.info { background: #1e3a5f; color: #93c5fd; }
+    .tag.open { background: #14532d; color: #86efac; }
+    .tag.deadline { background: #450a0a; color: #fca5a5; }
+    .tag.rolling { background: #4c0519; color: #fda4af; }
+    .tag.scholarship { background: #854d0e; color: #fef08a; }
+    .tag.kw { text-transform: none; letter-spacing: 0; font-weight: 600; background: #27272a; color: #d4d4d8; }
+    .y1-badge { font-size: 0.85rem; color: #fef08a; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Class of 2027 — Scholarship deadlines</h1>
+  <p>Mission Vista · USC World Bachelor in Business (Year 1 U.S.) · Sorted by deadline, then highest first-year award, then lightest paperwork.</p>
+
+  <div class="today-banner">
+    <span><span class="today-line-sample"></span><strong>Red line</strong> = today</span>
+    <span id="today-label"></span>
+    <span id="today-updated"></span>
+  </div>
+
+  <div class="banner">
+    <strong>Three tiers:</strong> main merit list first, then need-based / mixed scoring, then golf. Sort within each tier: deadline → higher first-year $ → fewer requirements. 51 dated awards total (ScholarshipOwl removed; watchlist / closed omitted).
+  </div>
+
+  <p class="hint">Checklist under each chart: first-year $, keyword tags, <strong>Apply link →</strong>. Progress saves across all tiers.</p>
+  <div class="checklist-toolbar" style="margin-bottom:16px">
+    <span id="checklist-progress-all"></span>
+    <button type="button" id="btn-clear-done">Clear all completed</button>
+  </div>
+  <div class="cat-legend">
+    <div class="cat-legend-title">Row colors — local · golf · USC · quick · need/mixed · national</div>
+  </div>
+
+  <h2>Timeline — merit focus (main)</h2>
+  <p class="hint">Blue bar labels end with first-year $. Gold diamonds show deadline as <strong>day + month</strong> (e.g. 22 Dec). (29 awards)</p>
+  <div class="card">
+    <div class="chart-scroll">
+      <div class="chart-inner">
+        <pre class="mermaid" id="chart-main">
+%%{init: {'gantt': {'useMaxWidth': false, 'barHeight': 24, 'barGap': 6, 'topPadding': 80, 'leftPadding': 456, 'rightPadding': 180, 'gridLineStartPadding': 456, 'fontSize': 11, 'sectionFontSize': 11, 'axisFormat': '%b %Y', 'todayMarker': {'stroke': '#ef4444', 'stroke-width': 3, 'opacity': 1}}}}%%
+gantt
+    title Merit-first — deadline order
+    dateFormat YYYY-MM-DD
+    todayMarker stroke-width:3px,stroke:#ef4444,opacity:1
+
+    section Dec 2026
+    California Scholarship Federation Michelson Memorial $1k              :active, win_michelson, 2026-12-01, 2026-12-22
+    22 Dec                              :milestone, m_michelson, 2026-12-22, 1d
+    RonranGlee Literary Scholarship $2k              :active, win_ronranglee, 2026-12-05, 2026-12-26
+    26 Dec                              :milestone, m_ronranglee, 2026-12-26, 1d
+    Kyoto Prize Scholarship $10k              :active, win_kyoto, 2026-12-07, 2026-12-28
+    28 Dec                              :milestone, m_kyoto, 2026-12-28, 1d
+    Unigo $10K $10k              :active, win_unigo_10k, 2026-12-10, 2026-12-31
+    31 Dec                              :milestone, m_unigo_10k, 2026-12-31, 1d
+    Sallie No-Essay Sweepstakes $2k              :active, win_sallie, 2026-12-10, 2026-12-31
+    31 Dec                              :milestone, m_sallie, 2026-12-31, 1d
+    Unigo Top Ten List $1.5k              :active, win_unigo_top_ten, 2026-12-10, 2026-12-31
+    31 Dec                              :milestone, m_unigo_top_ten, 2026-12-31, 1d
+    AFSA High School Senior College Scholarship Contest $1k              :active, win_afsa, 2026-12-10, 2026-12-31
+    31 Dec                              :milestone, m_afsa, 2026-12-31, 1d
+    Too Cool to Pay for School $1k              :active, win_too_cool, 2026-12-10, 2026-12-31
+    31 Dec                              :milestone, m_too_cool, 2026-12-31, 1d
+    Around the Corner from College $1k              :active, win_around_corner, 2026-12-10, 2026-12-31
+    31 Dec                              :milestone, m_around_corner, 2026-12-31, 1d
+    Courage to Grow $1k              :active, win_courage, 2026-12-10, 2026-12-31
+    31 Dec                              :milestone, m_courage, 2026-12-31, 1d
+    Gen and Kelly Tanabe $1k              :active, win_tanabe, 2026-12-10, 2026-12-31
+    31 Dec                              :milestone, m_tanabe, 2026-12-31, 1d
+    section Jan 2027
+    Diller Teen Tikkun Olam $36k              :active, win_diller, 2026-12-17, 2027-01-07
+    7 Jan                              :milestone, m_diller, 2027-01-07, 1d
+    JFK Profile in Courage Essay Contest $10k              :active, win_jfk, 2026-12-21, 2027-01-11
+    11 Jan                              :milestone, m_jfk, 2027-01-11, 1d
+    San Diego Alumnae Panhellenic High School Merit $2k              :active, win_panhellenic, 2026-12-21, 2027-01-11
+    11 Jan                              :milestone, m_panhellenic, 2027-01-11, 1d
+    DECA Scholarships $2k              :active, win_deca, 2026-12-21, 2027-01-11
+    11 Jan                              :milestone, m_deca, 2027-01-11, 1d
+    San Diego Black College Expo essay $1.5k              :active, win_expo, 2026-12-21, 2027-01-11
+    11 Jan                              :milestone, m_expo, 2027-01-11, 1d
+    US JCI Senate Foundation university award $2.5k              :active, win_jci, 2026-12-22, 2027-01-12
+    12 Jan                              :milestone, m_jci, 2027-01-12, 1d
+    DFA Cares Student Scholarship $1.5k              :active, win_dfa, 2027-01-04, 2027-01-25
+    25 Jan                              :milestone, m_dfa, 2027-01-25, 1d
+    section Feb 2027
+    1 for 2 Education Foundation $15k              :active, win_one_for_two, 2027-01-11, 2027-02-01
+    1 Feb                              :milestone, m_one_for_two, 2027-02-01, 1d
+    California State PTA Volunteer Service $1k              :active, win_pta, 2027-01-11, 2027-02-01
+    1 Feb                              :milestone, m_pta, 2027-02-01, 1d
+    Bonsall Womans Club $1.5k              :active, win_bonsall, 2027-01-22, 2027-02-12
+    12 Feb                              :milestone, m_bonsall, 2027-02-12, 1d
+    California Scholarship Federation Seymour Memorial $2k              :active, win_seymour, 2027-01-28, 2027-02-18
+    18 Feb                              :milestone, m_seymour, 2027-02-18, 1d
+    Unigo Sweet and Simple $1.5k              :active, win_unigo_sweet, 2027-02-07, 2027-02-28
+    28 Feb                              :milestone, m_unigo_sweet, 2027-02-28, 1d
+    section Mar 2027
+    JACL National entering freshman merit awards $3k              :active, win_jacl, 2027-02-08, 2027-03-01
+    1 Mar                              :milestone, m_jacl, 2027-03-01, 1d
+    Mission Vista Senior Class of 2027 committee application $2k              :active, win_mvhs_committee, 2027-02-09, 2027-03-02
+    2 Mar                              :milestone, m_mvhs_committee, 2027-03-02, 1d
+    USC Asian Pacific Alumni Association merit $3k              :active, win_apaa, 2027-02-12, 2027-03-05
+    5 Mar                              :milestone, m_apaa, 2027-03-05, 1d
+    section Apr 2027
+    Mission Vista Timberwolves Foundation Senior Scholarship $2k              :active, win_mvhs, 2027-03-19, 2027-04-09
+    9 Apr                              :milestone, m_mvhs, 2027-04-09, 1d
+    APCF Matt Fong Asian Americans in Public Finance $5k              :active, win_matt_fong, 2027-03-29, 2027-04-19
+    19 Apr                              :milestone, m_matt_fong, 2027-04-19, 1d
+    section May 2027
+    USC National Merit Finalist Scholarship $20k              :active, win_usc_national_merit, 2027-05-10, 2027-05-31
+    31 May                              :milestone, m_usc_national_merit, 2027-05-31, 1d
+        </pre>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="swatch active"></i> Planning bar (name + Year 1 $)</span>
+      <span><i class="swatch milestone"></i> Deadline (day + month)</span>
+      <span><span class="today-line-sample"></span> Today</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="checklist-toolbar">
+      <span id="checklist-progress-main"></span>
+    </div>
+    <ul class="checklist" id="checklist-main" data-tier="main"></ul>
+  </div>
+
+  <h2>Timeline — need-based or mixed scoring</h2>
+  <p class="hint">Financial need required or scored in selection. Same sort and label rules as above. (14 awards)</p>
+  <div class="card">
+    <div class="chart-scroll">
+      <div class="chart-inner">
+        <pre class="mermaid" id="chart-need">
+%%{init: {'gantt': {'useMaxWidth': false, 'barHeight': 24, 'barGap': 6, 'topPadding': 80, 'leftPadding': 469, 'rightPadding': 180, 'gridLineStartPadding': 469, 'fontSize': 11, 'sectionFontSize': 11, 'axisFormat': '%b %Y', 'todayMarker': {'stroke': '#ef4444', 'stroke-width': 3, 'opacity': 1}}}}%%
+gantt
+    title Need / mixed scoring — deadline order
+    dateFormat YYYY-MM-DD
+    todayMarker stroke-width:3px,stroke:#ef4444,opacity:1
+
+    section Dec 2026
+    Equitable Excellence $5k              :active, win_equitable, 2026-12-01, 2026-12-22
+    22 Dec                              :milestone, m_equitable, 2026-12-22, 1d
+    section Jan 2027
+    PEO California State Scholarships $1.5k              :active, win_peo_california, 2026-12-12, 2027-01-02
+    2 Jan                              :milestone, m_peo_california, 2027-01-02, 1d
+    Taco Bell Live Más $10k              :active, win_taco_bell, 2026-12-15, 2027-01-05
+    5 Jan                              :milestone, m_taco_bell, 2027-01-05, 1d
+    GEReagan Foundation $10k              :active, win_reagan, 2026-12-17, 2027-01-07
+    7 Jan                              :milestone, m_reagan, 2027-01-07, 1d
+    Jackie Robinson Foundation $8.8k              :active, win_jrf, 2026-12-24, 2027-01-14
+    14 Jan                              :milestone, m_jrf, 2027-01-14, 1d
+    APIA Scholars $20k              :active, win_apia, 2026-12-25, 2027-01-15
+    15 Jan                              :milestone, m_apia, 2027-01-15, 1d
+    California Association of Educational Office Professionals $1k              :active, win_caeop, 2026-12-25, 2027-01-15
+    15 Jan                              :milestone, m_caeop, 2027-01-15, 1d
+    San Diego Foundation Common Application merit matches $3k              :active, win_sdf, 2027-01-05, 2027-01-26
+    26 Jan                              :milestone, m_sdf, 2027-01-26, 1d
+    section Feb 2027
+    Delta Theta Chi Sorority Scholarship $1.6k              :active, win_delta_theta, 2027-01-11, 2027-02-01
+    1 Feb                              :milestone, m_delta_theta, 2027-02-01, 1d
+    San Diego County Salute to Education $1.5k              :active, win_salute, 2027-01-22, 2027-02-12
+    12 Feb                              :milestone, m_salute, 2027-02-12, 1d
+    section Mar 2027
+    USPAACC College Scholarships $5k              :active, win_uspaacc, 2027-02-08, 2027-03-01
+    1 Mar                              :milestone, m_uspaacc, 2027-03-01, 1d
+    section Apr 2027
+    APCF Dragon Hearts Women in Business and STEM $5k              :active, win_dragon, 2027-03-29, 2027-04-19
+    19 Apr                              :milestone, m_dragon, 2027-04-19, 1d
+    APCF Common Application Cathay Bank State Bank of India $2.5k              :active, win_apcf_banks, 2027-03-29, 2027-04-19
+    19 Apr                              :milestone, m_apcf_banks, 2027-04-19, 1d
+    section May 2027
+    USC Norman Topping Student Aid Fund $5.5k              :active, win_topping, 2027-04-24, 2027-05-15
+    15 May                              :milestone, m_topping, 2027-05-15, 1d
+        </pre>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="swatch active"></i> Planning bar (name + Year 1 $)</span>
+      <span><i class="swatch milestone"></i> Deadline (day + month)</span>
+      <span><span class="today-line-sample"></span> Today</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="checklist-toolbar">
+      <span id="checklist-progress-need"></span>
+    </div>
+    <ul class="checklist" id="checklist-need" data-tier="need"></ul>
+  </div>
+
+  <h2>Timeline — golf-related</h2>
+  <p class="hint">Varsity golf, LPGA, Youth on Course, scholar-athlete, and similar. Same sort and label rules. (8 awards)</p>
+  <div class="card">
+    <div class="chart-scroll">
+      <div class="chart-inner">
+        <pre class="mermaid" id="chart-golf">
+%%{init: {'gantt': {'useMaxWidth': false, 'barHeight': 24, 'barGap': 6, 'topPadding': 80, 'leftPadding': 340, 'rightPadding': 180, 'gridLineStartPadding': 340, 'fontSize': 11, 'sectionFontSize': 11, 'axisFormat': '%b %Y', 'todayMarker': {'stroke': '#ef4444', 'stroke-width': 3, 'opacity': 1}}}}%%
+gantt
+    title Golf-related — deadline order
+    dateFormat YYYY-MM-DD
+    todayMarker stroke-width:3px,stroke:#ef4444,opacity:1
+
+    section Jan 2027
+    Youth on Course Careers on Course $10k              :active, win_yoc, 2027-01-10, 2027-01-31
+    31 Jan                              :milestone, m_yoc, 2027-01-31, 1d
+    section Feb 2027
+    LPGA Marilynn Smith $5k              :active, win_marilynn, 2027-01-11, 2027-02-01
+    1 Feb                              :milestone, m_marilynn, 2027-02-01, 1d
+    LPGA Phyllis G Meekins $5k              :active, win_meekins, 2027-01-11, 2027-02-01
+    1 Feb                              :milestone, m_meekins, 2027-02-01, 1d
+    LPGA Chevron Dinah Shore $2.5k              :active, win_dinah, 2027-01-11, 2027-02-01
+    1 Feb                              :milestone, m_dinah, 2027-02-01, 1d
+    Brad Fowler Memorial $7.5k              :active, win_fowler, 2027-01-22, 2027-02-12
+    12 Feb                              :milestone, m_fowler, 2027-02-12, 1d
+    CIF State Scholar-Athlete of the Year $1.5k              :active, win_cif, 2027-01-26, 2027-02-16
+    16 Feb                              :milestone, m_cif, 2027-02-16, 1d
+    section Mar 2027
+    Womens Western Golf Foundation $5k              :active, win_wwg, 2027-02-08, 2027-03-01
+    1 Mar                              :milestone, m_wwg, 2027-03-01, 1d
+    section May 2027
+    Outpost Foundation $2k              :active, win_outpost, 2027-04-15, 2027-05-06
+    6 May                              :milestone, m_outpost, 2027-05-06, 1d
+        </pre>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="swatch active"></i> Planning bar (name + Year 1 $)</span>
+      <span><i class="swatch milestone"></i> Deadline (day + month)</span>
+      <span><span class="today-line-sample"></span> Today</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="checklist-toolbar">
+      <span id="checklist-progress-golf"></span>
+    </div>
+    <ul class="checklist" id="checklist-golf" data-tier="golf"></ul>
+  </div>
+
+
+  <script>
+    const STORAGE_KEY = "class2027-scholarships-checklist-v2";
+    const CHECKLIST_BY_TIER = {"main": [{"id": "michelson", "date": "2026-12-22", "title": "California Scholarship Federation \u2014 Michelson Memorial", "y1": "$1,000", "blurb": "CSF member essay on volunteer service; one-time award.", "url": "https://csf-cjsf.org/csf-awards/", "tags": ["CSF", "local", "1 essay"], "cat": "local", "timing": ""}, {"id": "ronranglee", "date": "2026-12-26", "title": "RonranGlee Literary Scholarship", "y1": "$2,000 each", "blurb": "Literary close-reading essay on a chosen paragraph; five winners.", "url": "https://bold.org/scholarships/ronran-glee-literary-scholarship/", "tags": ["1 essay"], "cat": "national", "timing": ""}, {"id": "kyoto", "date": "2026-12-28", "title": "Kyoto Prize Scholarship", "y1": "$500\u2013$10,000", "blurb": "San Diego County service + academics; laureate essay; top tier may require gala presentation.", "url": "https://www.sdfoundation.org/students/other-sdf-scholarships/", "tags": ["local", "SDF", "1 essay"], "cat": "local", "timing": ""}, {"id": "unigo-10k", "date": "2026-12-31", "title": "Unigo $10K", "y1": "$10,000", "blurb": "Unigo contest \u2014 \u2264250 words on smart vs funny vs rich.", "url": "https://www.unigo.com/scholarships/our-scholarships/unigo-10k-scholarship", "tags": ["quick", "short essay", "1 essay"], "cat": "quick", "timing": ""}, {"id": "sallie", "date": "2026-12-31", "title": "Sallie No-Essay Sweepstakes", "y1": "$2,000", "blurb": "No-essay sweepstakes for U.S. residents 16+ planning college.", "url": "https://www.sallie.com/scholarships/no-essay", "tags": ["quick", "0 essay"], "cat": "quick", "timing": ""}, {"id": "unigo-top-ten", "date": "2026-12-31", "title": "Unigo Top Ten List", "y1": "$1,500", "blurb": "Unigo \u2014 top ten reasons you deserve the award (\u2264250 words).", "url": "https://www.unigo.com/scholarships/our-scholarships/top-ten-list-scholarship/", "tags": ["quick", "short essay", "1 essay"], "cat": "quick", "timing": ""}, {"id": "afsa", "date": "2026-12-31", "title": "AFSA High School Senior College Scholarship Contest", "y1": "$1,000 each", "blurb": "Fire-sprinkler quiz contest + random drawing; no GPA gate.", "url": "https://www.afsascholarship.org/high-school-scholarships/", "tags": ["quick", "0 essay"], "cat": "quick", "timing": ""}, {"id": "too-cool", "date": "2026-12-31", "title": "Too Cool to Pay for School", "y1": "$1,000", "blurb": "Quarterly no-essay drawing for students planning full-time study.", "url": "https://accessscholarships.com/1k-too-cool-to-pay-for-school/rules/", "tags": ["quick", "0 essay"], "cat": "quick", "timing": ""}, {"id": "around-corner", "date": "2026-12-31", "title": "Around the Corner from College", "y1": "$1,000", "blurb": "College-prep checklist prompt; two deadlines per year.", "url": "https://accessscholarships.com/around-the-corner-from-college-scholarship/", "tags": ["quick"], "cat": "quick", "timing": ""}, {"id": "courage", "date": "2026-12-31", "title": "Courage to Grow", "y1": "$1,000", "blurb": "Monthly U.S. citizen award; short written response.", "url": "https://couragetogrowscholarship.com/", "tags": ["quick", "short essay", "1 essay"], "cat": "quick", "timing": ""}, {"id": "tanabe", "date": "2026-12-31", "title": "Gen and Kelly Tanabe", "y1": "$1,000", "blurb": "\u2264250-word personal statement for high school seniors.", "url": "https://www.genkellyscholarship.com/application-status", "tags": ["quick", "short essay", "1 essay"], "cat": "quick", "timing": ""}, {"id": "diller", "date": "2027-01-07", "title": "Diller Teen Tikkun Olam", "y1": "$36,000", "blurb": "Jewish teen leading a U.S. service project; nomination optional.", "url": "https://dillerteenawards.org/apply/", "tags": ["Jewish", "service", "1 essay"], "cat": "national", "timing": ""}, {"id": "jfk", "date": "2027-01-11", "title": "JFK Profile in Courage Essay Contest", "y1": "Up to $10,000", "blurb": "Political courage essay contest with sources and nominating teacher.", "url": "https://www.jfklibrary.org/learn/education/profile-in-courage-essay-contest", "tags": ["counselor", "1 essay"], "cat": "national", "timing": ""}, {"id": "panhellenic", "date": "2027-01-11", "title": "San Diego Alumnae Panhellenic High School Merit", "y1": "$2,000", "blurb": "San Diego County women attending NPC-chapter universities (USC qualifies).", "url": "https://www.sdaph.org/scholarships.html", "tags": ["local", "female", "1 essay"], "cat": "local", "timing": ""}, {"id": "deca", "date": "2027-01-11", "title": "DECA Scholarships", "y1": "Varies", "blurb": "DECA member only; donor-specific business scholarships.", "url": "https://www.deca.org/scholarships", "tags": ["DECA", "transcript", "3 recs"], "cat": "national", "timing": ""}, {"id": "expo", "date": "2027-01-11", "title": "San Diego Black College Expo essay", "y1": "$1,500", "blurb": "Black College Expo essay on why college matters; confirm USC payout.", "url": "https://www.sdcoe.net/about-sdcoe/news/post/~board/news/post/register-now-for-the-2027-san-diego-black-college-expo-jan-28", "tags": ["local", "1 essay"], "cat": "local", "timing": ""}, {"id": "jci", "date": "2027-01-12", "title": "U.S. JCI Senate Foundation \u2014 university award", "y1": "$2,000 or $2,500 nationally", "blurb": "California JCI Senate merit mail packet; 3.75+ GPA for USC Year 1.", "url": "https://usjcisenate.org/scholarship-program", "tags": ["mail-in", "transcript", "3 recs"], "cat": "national", "timing": ""}, {"id": "dfa", "date": "2027-01-25", "title": "DFA Cares Student Scholarship", "y1": "$1,500", "blurb": "Dairy/food/ag career interest; verify sponsor amount.", "url": "https://careers.dfamilk.com/students/", "tags": ["dairy/ag", "1 essay"], "cat": "national", "timing": ""}, {"id": "one-for-two", "date": "2027-02-01", "title": "1 for 2 Education Foundation", "y1": "Tuition only", "blurb": "Tuition pledge with retreat and lifetime pay-it-forward obligation.", "url": "https://www.1for2edu.com/scholarship/", "tags": ["pledge", "1 essay"], "cat": "national", "timing": ""}, {"id": "pta", "date": "2027-02-01", "title": "California State PTA \u2014 Volunteer Service", "y1": "$1,000 in prior state announcement", "blurb": "California PTA volunteer service; requires active MVHS PTA membership.", "url": "https://castatepta.formstack.com/forms/2026_2027_graduating_hs_senior_scholarship_application", "tags": ["PTA member", "2 recs", "1 essay"], "cat": "local", "timing": ""}, {"id": "bonsall", "date": "2027-02-12", "title": "Bonsall Woman's Club", "y1": "$1,500", "blurb": "Bonsall Woman's Club \u2014 home must fall in Bonsall community boundaries.", "url": "https://www.bonsallwomansclub.org/scholarships", "tags": ["local", "address gate", "1 essay"], "cat": "local", "timing": ""}, {"id": "seymour", "date": "2027-02-18", "title": "California Scholarship Federation \u2014 Seymour Memorial", "y1": "$2,000 finalist / $5,000 regional winner", "blurb": "CSF adviser nomination to regionals; finalist interview in Santa Ana.", "url": "https://csf-cjsf.org/csf-awards/", "tags": ["CSF", "nomination", "interview"], "cat": "local", "timing": ""}, {"id": "unigo-sweet", "date": "2027-02-28", "title": "Unigo Sweet and Simple", "y1": "$1,500", "blurb": "Unigo \u2014 gift that mattered (\u2264250 words).", "url": "https://www.unigo.com/scholarships/our-scholarships/sweet-and-simple-scholarship/", "tags": ["quick", "short essay", "1 essay"], "cat": "quick", "timing": ""}, {"id": "jacl", "date": "2027-03-01", "title": "JACL National \u2014 entering freshman merit awards", "y1": "Varies by award", "blurb": "JACL entering-freshman merit; any ethnicity with active membership.", "url": "https://jacl.org/scholarships", "tags": ["JACL member", "1 essay"], "cat": "national", "timing": ""}, {"id": "mvhs-committee", "date": "2027-03-02", "title": "Mission Vista Senior Class of 2027 \u2014 committee application", "y1": "$500\u2013$2,000 listed by school", "blurb": "One MVHS form matching several local awards; no edits after submit.", "url": "https://docs.google.com/forms/d/e/1FAIpQLSedAYnCboIi_OQrml39ej8-hNQPdEeFEroegWNCQF5HCiD1Rg/viewform", "tags": ["local", "MVHS", "1 essay"], "cat": "local", "timing": ""}, {"id": "apaa", "date": "2027-03-05", "title": "USC Asian Pacific Alumni Association \u2014 merit", "y1": "Usually $1,000\u2013$3,000", "blurb": "USC APAA merit for incoming Trojans; community advocacy helps.", "url": "https://alumni.usc.edu/apaa/scholarships/", "tags": ["USC", "2 recs", "1 essay"], "cat": "usc", "timing": ""}, {"id": "mvhs", "date": "2027-04-09", "title": "Mission Vista Timberwolves Foundation Senior Scholarship", "y1": "$2,000", "blurb": "Timberwolves Foundation \u2014 two general senior awards at MVHS.", "url": "https://www.timberwolvesfoundation.org/scholarships", "tags": ["local", "MVHS"], "cat": "local", "timing": ""}, {"id": "matt-fong", "date": "2027-04-19", "title": "APCF Matt Fong Asian Americans in Public Finance", "y1": "$5,000", "blurb": "Asian American business majors toward public finance or advocacy.", "url": "https://www.apcf.org/matt-fong-aapf-scholarship-open", "tags": ["2 recs", "public finance", "1 essay"], "cat": "national", "timing": ""}, {"id": "usc-national-merit", "date": "2027-05-31", "title": "USC National Merit Finalist Scholarship", "y1": "$20,000/year under USC's general policy", "blurb": "USC National Merit Finalist stipend if USC is first choice by May 31.", "url": "https://ask.usc.edu/s/article/000002560", "tags": ["USC", "National Merit", "0 essay"], "cat": "usc", "timing": ""}], "need": [{"id": "equitable", "date": "2026-12-22", "title": "Equitable Excellence", "y1": "$5,000/year", "blurb": "Community leadership scholarship with renewable merit awards; financial need required.", "url": "https://scholarshipamerica.org/scholarship/equitableexcellence/", "tags": ["need-based", "transcript", "2 essays"], "cat": "need", "timing": ""}, {"id": "peo-california", "date": "2027-01-02", "title": "P.E.O. California State Scholarships", "y1": "$1,500", "blurb": "P.E.O. California; mandatory financial information.", "url": "https://peocalifornia.org/wp-content/uploads/2026/08/2027-APPLICATION-INSTRUCTIONS-AND-GUIDELINES-FINAL.1.pdf", "tags": ["need-based", "female"], "cat": "need", "timing": ""}, {"id": "taco-bell", "date": "2027-01-05", "title": "Taco Bell Live M\u00e1s", "y1": "$5,000, $10,000 or $25,000", "blurb": "Passion and impact story; need is scored but not required at entry.", "url": "https://tacobellfoundation.org/live-mas-scholarship/eligibilityfaq/", "tags": ["semi-need-based", "video or essay"], "cat": "need", "timing": ""}, {"id": "reagan", "date": "2027-01-07", "title": "GE\u2013Reagan Foundation", "y1": "$10,000/year", "blurb": "Leadership and service; semifinalists submit financial documentation.", "url": "https://www.reaganfoundation.org/education/ge-reagan-foundation-scholarship", "tags": ["semi-need-based", "transcript", "1 essay"], "cat": "need", "timing": ""}, {"id": "jrf", "date": "2027-01-14", "title": "Jackie Robinson Foundation", "y1": "Up to $35,000 over four years", "blurb": "Four-year leadership award; need, SAT/ACT and CSS Profile required.", "url": "https://jackierobinson.org/apply/", "tags": ["need-based", "CSS", "SAT", "transcript", "3 essays"], "cat": "need", "timing": ""}, {"id": "apia", "date": "2027-01-15", "title": "APIA Scholars", "y1": "$2,500\u2013$20,000", "blurb": "High financial need for U.S. college; Asian heritage not required.", "url": "https://apiascholars.org/scholarships/", "tags": ["need-based", "1 essay"], "cat": "need", "timing": ""}, {"id": "caeop", "date": "2027-01-15", "title": "California Association of Educational Office Professionals", "y1": "$1,000 tuition-only", "blurb": "Business or education major; need is 30% of score.", "url": "https://sites.google.com/view/caeop/programs/scholarships", "tags": ["semi-need-based", "1 essay"], "cat": "need", "timing": ""}, {"id": "sdf", "date": "2027-01-26", "title": "San Diego Foundation Common Application \u2014 merit matches", "y1": "$3,000", "blurb": "SDF common app \u2014 merit funds (Gandhi, EVOTEK, Lopez); still collects aid docs.", "url": "https://www.sdfoundation.org/students/common-scholarship-application/", "tags": ["semi-need-based", "local", "FAFSA docs", "1 essay"], "cat": "local", "timing": ""}, {"id": "delta-theta", "date": "2027-02-01", "title": "Delta Theta Chi Sorority Scholarship", "y1": "$1,600 each", "blurb": "Sorority chapter submission; demonstrated need required.", "url": "https://www.deltathetachi.com/scholarships", "tags": ["need-based", "mail-in"], "cat": "need", "timing": ""}, {"id": "salute", "date": "2027-02-12", "title": "San Diego County Salute to Education", "y1": "$1,500", "blurb": "County packet with essays; judges weigh need with merit and service.", "url": "https://www.salutetoeducation.com/scholarship-guide/", "tags": ["semi-need-based", "local", "mail-in", "1 essay"], "cat": "local", "timing": ""}, {"id": "uspaacc", "date": "2027-03-01", "title": "USPAACC College Scholarships", "y1": "$3,000\u2013$5,000", "blurb": "Leadership and service with financial need documentation.", "url": "https://uspaacc.com/programs/education/college-scholarships", "tags": ["need-based", "tax docs", "1 essay"], "cat": "need", "timing": ""}, {"id": "dragon", "date": "2027-04-19", "title": "APCF Dragon Hearts \u2014 Women in Business and STEM", "y1": "$5,000", "blurb": "Women in business/STEM; low-income guideline or need essay.", "url": "https://www.apcf.org/dragon-hearts-foundation-scholarship-open", "tags": ["need-based", "STEM/business", "1 essay"], "cat": "national", "timing": ""}, {"id": "apcf-banks", "date": "2027-04-19", "title": "APCF Common Application \u2014 Cathay Bank / State Bank of India", "y1": "$2,500 / $1,000", "blurb": "APCF common app \u2014 Cathay Bank / SBI tracks with income gates.", "url": "https://www.apcf.org/current-2027-apcf-scholarships", "tags": ["need-based", "local", "APCF"], "cat": "local", "timing": ""}, {"id": "topping", "date": "2027-05-15", "title": "USC Norman Topping Student Aid Fund", "y1": "Up to $5,500/year", "blurb": "USC need-based service award; renewable with obligations.", "url": "https://provost.sma.usc.edu/prog/2027-2028_norman_topping_student_aid_fund_freshman_application/", "tags": ["USC", "need-based", "1 essay"], "cat": "usc", "timing": ""}], "golf": [{"id": "yoc", "date": "2027-01-31", "title": "Youth on Course \u2014 Careers on Course", "y1": "$10,000 + paid internship", "blurb": "Youth on Course member; $10k plus paid Pebble/Pinehurst internship.", "url": "https://youthoncourse.smapply.io/prog/careers_on_course/", "tags": ["golf", "internship", "1 essay"], "cat": "golf", "timing": ""}, {"id": "marilynn", "date": "2027-02-01", "title": "LPGA Marilynn Smith", "y1": "$5,000", "blurb": "LPGA for women who WILL play collegiate golf in the U.S.", "url": "https://apply-lpga.smapply.io/prog/the_marilynn_smith_scholarship_2026-2027/", "tags": ["golf", "collegiate golf", "1 essay"], "cat": "golf", "timing": ""}, {"id": "meekins", "date": "2027-02-01", "title": "LPGA Phyllis G. Meekins", "y1": "$5,000", "blurb": "LPGA minority + need + signed college golf commitment.", "url": "https://apply-lpga.smapply.io/prog/the_phyllis_g_meekins_scholarship_2026-2027/", "tags": ["golf", "need-based", "collegiate golf"], "cat": "golf", "timing": ""}, {"id": "dinah", "date": "2027-02-01", "title": "LPGA Chevron Dinah Shore", "y1": "$2,500/year", "blurb": "LPGA award if NOT playing college golf; promotes women's golf.", "url": "https://apply-lpga.smapply.io/prog/the_chevron_dinah_shore_scholarship_2026-2027/", "tags": ["golf", "no collegiate golf", "1 essay"], "cat": "golf", "timing": ""}, {"id": "fowler", "date": "2027-02-12", "title": "Brad Fowler Memorial", "y1": "$7,500/year", "blurb": "County athlete facing obstacles; coach/counselor nomination required.", "url": "https://sandiegosportsassociation.com/wp-content/uploads/2026/12/2027-BFMS-Application-with-Form-Fields.pdf", "tags": ["need-based", "golf", "local", "nomination"], "cat": "golf", "timing": ""}, {"id": "cif", "date": "2027-02-16", "title": "CIF State Scholar-Athlete of the Year", "y1": "$1,500 section / $10,000 state", "blurb": "Scholar-athlete; section winner may advance to $10k state pool.", "url": "https://apply.mykaleidoscope.com/program/CIFAthleteoftheYear2627Section", "tags": ["golf", "athlete", "SAT", "principal", "1 essay"], "cat": "golf", "timing": ""}, {"id": "wwg", "date": "2027-03-01", "title": "Women's Western Golf Foundation", "y1": "$5,000/year", "blurb": "Women's Western Golf; need docs and counselor packet.", "url": "https://wwgafoundation.org/apply", "tags": ["golf", "need-based", "FAFSA", "1 essay"], "cat": "golf", "timing": ""}, {"id": "outpost", "date": "2027-05-06", "title": "Outpost Foundation", "y1": "$2,000", "blurb": "Golf-industry career path; playing golf alone is insufficient.", "url": "https://outpostfoundation.org/outpost-scholarship", "tags": ["golf industry", "1 essay"], "cat": "golf", "timing": ""}]};
+    const TIER_IDS = ["main", "need", "golf"];
+
+    function parseDate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDate(str) {
+      return parseDate(str).toLocaleDateString(undefined, {
+        weekday: "short", year: "numeric", month: "short", day: "numeric",
+      });
+    }
+
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
+    }
+
+    function saveState(state) { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function isPast(dateStr) {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      return parseDate(dateStr) < today;
+    }
+
+    function buildChecklistTier(tierId) {
+      const ul = document.getElementById("checklist-" + tierId);
+      const items = CHECKLIST_BY_TIER[tierId] || [];
+      const state = loadState();
+      let tierDone = 0;
+      ul.innerHTML = "";
+      items.forEach((item) => {
+        const checked = !!state[item.id];
+        if (checked) tierDone++;
+        const li = document.createElement("li");
+        li.className = "cat-" + (item.cat || "national");
+        if (isPast(item.date)) li.classList.add("past");
+        if (checked) li.classList.add("done-item");
+        const tagHtml = item.tags.map(t => `<span class="tag kw">${t}</span>`).join("");
+        const apply = item.url
+          ? ` · <a href="${item.url}" target="_blank" rel="noopener">Apply link →</a>`
+          : "";
+        const cbId = tierId + "-" + item.id;
+        li.innerHTML = `
+          <input type="checkbox" id="${cbId}" ${checked ? "checked" : ""} aria-label="${item.title}" />
+          <div>
+            <div class="tag-row">${tagHtml}</div>
+            <div class="item-title">${item.title} · <span class="y1-badge">Year 1: ${item.y1}</span></div>
+            <div class="item-meta"><strong>${formatDate(item.date)}</strong> · ${item.blurb}${apply}</div>
+          </div>`;
+        li.querySelector("input").addEventListener("change", (e) => {
+          const s = loadState();
+          if (e.target.checked) s[item.id] = true; else delete s[item.id];
+          saveState(s);
+          buildAllChecklists();
+        });
+        ul.appendChild(li);
+      });
+      const prog = document.getElementById("checklist-progress-" + tierId);
+      if (prog) prog.textContent = items.length ? `${tierDone} of ${items.length} in this tier` : "";
+      return { total: items.length, done: tierDone };
+    }
+
+    function buildAllChecklists() {
+      let total = 0, done = 0;
+      TIER_IDS.forEach((tierId) => {
+        const r = buildChecklistTier(tierId);
+        total += r.total;
+        done += r.done;
+      });
+      document.getElementById("checklist-progress-all").textContent = `${done} of ${total} completed (all tiers)`;
+    }
+
+    document.getElementById("btn-clear-done").addEventListener("click", () => {
+      if (confirm("Clear all checked items in every tier?")) { localStorage.removeItem(STORAGE_KEY); buildAllChecklists(); }
+    });
+
+    mermaid.initialize({
+      startOnLoad: false, theme: "dark", securityLevel: "loose",
+      themeVariables: { taskTextColor: "#ffffff", taskTextDarkColor: "#ffffff", taskTextLightColor: "#ffffff" },
+      gantt: {
+        useMaxWidth: false, titleTopMargin: 28, barHeight: 24, barGap: 6,
+        topPadding: 80, leftPadding: 480, rightPadding: 180, gridLineStartPadding: 480,
+        fontSize: 11, sectionFontSize: 11, axisFormat: "%b %Y", tickInterval: "1month",
+        todayMarker: { stroke: "#ef4444", "stroke-width": 3, opacity: 1 },
+      },
+    });
+
+    function updateTodayLabel() {
+      document.getElementById("today-label").textContent = "Today: " + new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      document.getElementById("today-updated").textContent = "Chart rendered at " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    }
+
+    function colorGanttMilestones(svg) {
+      if (!svg) return;
+      svg.querySelectorAll("rect").forEach((el) => {
+        const cls = el.getAttribute("class") || "";
+        if (!cls.includes("milestone")) return;
+        el.classList.add("deadline-milestone");
+        el.setAttribute("fill", "#eab308");
+        el.setAttribute("stroke", "#ca8a04");
+      });
+    }
+
+    function fixMilestoneLabels(svg) {
+      if (!svg) return;
+      svg.querySelectorAll("rect.milestone").forEach((rect) => {
+        const text = svg.querySelector(`#${CSS.escape(rect.id)}-text`);
+        if (!text) return;
+        const rectX = parseFloat(rect.getAttribute("x") || "0");
+        const rectW = parseFloat(rect.getAttribute("width") || "0");
+        const textX = parseFloat(text.getAttribute("x") || "0");
+        const diamondRight = rectX + rectW;
+        if (textX < rectX - 1) text.setAttribute("x", String(diamondRight + 5));
+      });
+    }
+
+    async function renderCharts() {
+      const nodes = [...document.querySelectorAll("pre.mermaid")];
+      for (const node of nodes) {
+        node.removeAttribute("data-processed");
+        node.textContent = node.textContent.trim();
+      }
+      await mermaid.run({ nodes });
+      document.querySelectorAll(".chart-inner svg").forEach((svg) => {
+        colorGanttMilestones(svg);
+        fixMilestoneLabels(svg);
+      });
+      updateTodayLabel();
+    }
+
+    buildAllChecklists();
+    renderCharts();
+  </script>
+</body>
+</html>
