@@ -14,7 +14,7 @@ CANVAS = Path(
 )
 OUT = ROOT / "class-of-2027-scholarships-timeline.html"
 EXCLUDE_GROUPS = {"Closed / skip"}
-EXCLUDE_IDS = {"smart-owl"}
+EXCLUDE_IDS = {"smart-owl", "usc-national-merit"}
 TODAY = "2026-12-16"
 
 # req_score: lower = fewer hoops. Overrides detail parsing.
@@ -69,7 +69,6 @@ ENRICH: dict[str, dict] = {
     "peo-california": {"y1": 1500, "req": 24, "tags": ["need-based", "female"], "blurb": "P.E.O. California; mandatory financial information.", "cat": "need"},
     "delta-theta": {"y1": 1600, "req": 18, "tags": ["need-based", "mail-in"], "blurb": "Sorority chapter submission; demonstrated need required.", "cat": "need"},
     "jacl": {"y1": 3000, "req": 16, "tags": ["JACL member", "essay"], "blurb": "JACL entering-freshman merit; any ethnicity with active membership.", "cat": "national"},
-    "usc-national-merit": {"y1": 20000, "req": 4, "tags": ["USC", "National Merit", "0 essay"], "blurb": "USC National Merit Finalist stipend if USC is first choice by May 31.", "cat": "usc"},
 }
 
 
